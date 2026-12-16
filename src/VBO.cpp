@@ -19,7 +19,7 @@ VBO::~VBO()
     if (m_id != 0)
     {
         glDeleteBuffers(1, &m_id);
-        std::cout << "VBO with ID:" << m_id << " deleted" << std::endl;
+        std::cout << "VBO with ID: " << m_id << " deleted" << std::endl;
     }
 }
 
