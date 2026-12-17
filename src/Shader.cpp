@@ -27,7 +27,7 @@ namespace
         return buf.str();
     }
 
-    bool checkShaderCompile(unsigned int id, const std::string& type)
+    bool checkShaderCompile(const unsigned int id, const std::string& type)
     {
         int success;
         char infoLog[512];

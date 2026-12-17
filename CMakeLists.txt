@@ -36,6 +36,8 @@ add_executable(Apollo
         src/MeshFactory.cpp
         src/Transform.h
         src/Shader.cpp
-        src/Shader.h)
+        src/Shader.h
+        src/Camera.cpp
+        src/Camera.h)
 target_include_directories(Apollo PRIVATE include)
 target_link_libraries(Apollo PRIVATE glad glfw OpenGL::GL glm::glm)

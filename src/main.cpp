@@ -3,6 +3,7 @@
 #include <iostream>
 #include <vector>
 
+#include "Camera.h"
 #include "EBO.h"
 #include "Mesh.h"
 #include "MeshFactory.h"
@@ -11,6 +12,9 @@
 #include "VAO.h"
 #include "glm/gtc/type_ptr.inl"
 
+#define WIDTH 800
+#define HEIGHT 600
+
 int main()
 {
     glfwInit();
@@ -18,7 +22,7 @@ int main()
     glfwWindowHint(GLFW_CONTEXT_VERSION_MINOR, 3);
     glfwWindowHint(GLFW_OPENGL_PROFILE, GLFW_OPENGL_CORE_PROFILE);
 
-    GLFWwindow* window = glfwCreateWindow(800, 600, "OpenGL Example", NULL, NULL);
+    GLFWwindow* window = glfwCreateWindow(WIDTH, HEIGHT, "OpenGL Example", NULL, NULL);
     if (!window)
     {
         std::cout << "Failed to create GLFW window" << std::endl;
@@ -43,16 +47,49 @@ int main()
 
     Shader testShader("../src/shaders/test.vert", "../src/shaders/test.frag");
 
+
+    Camera camera{};
+
+    glm::mat4 projectionMatrix = camera.getProjectionMatrix(static_cast<float>(WIDTH)/static_cast<float>(HEIGHT));
+
     while (!glfwWindowShouldClose(window))
     {
         if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
         {
             glfwSetWindowShouldClose(window, GLFW_TRUE);
         }
+        else if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
+        {
+            camera.move(0.0f, 0.0f, 0.1f);
+        }
+        else if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
+        {
+            camera.move(0.0f, 0.0f, -0.1f);
+        }
+        else if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
+        {
+            camera.move(-0.1f, 0.0f, 0.0f);
+        }
+        else if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
+        {
+            camera.move(0.1f, 0.0f, 0.0f);
+        }
+        else if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
+        {
+            camera.rotate(-1.0f, 0.0f);
+        }
+        else if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS)
+        {
+            camera.rotate(1.0f, 0.0f);
+        }
 
         glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
+
+        glm::mat4 viewMatrix = camera.getViewMatrix();
+        testShader.setMat4("uView", viewMatrix);
+        testShader.setMat4("uProjection", projectionMatrix);
 
         float angle = static_cast<float>(glfwGetTime()) * 45.0f;
 
