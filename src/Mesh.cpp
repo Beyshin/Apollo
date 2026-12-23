@@ -14,7 +14,6 @@ Mesh::Mesh(const std::vector<Vertex>& vertices, const std::vector<unsigned int>&
     m_vao.link_attrib(m_vbo, 1, 3, sizeof(Vertex), offsetof(Vertex, normal));
     m_vao.link_attrib(m_vbo, 2, 2, sizeof(Vertex), offsetof(Vertex, uv));
 
-
     m_vao.unbind();
     m_ebo.unbind();
 }

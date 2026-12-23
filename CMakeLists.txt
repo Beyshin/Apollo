@@ -27,6 +27,11 @@ find_package(OpenGL REQUIRED)
 add_library(glad STATIC external/glad/src/glad.c)
 target_include_directories(glad PUBLIC external/glad/include)
 
+add_library(stb INTERFACE)
+target_include_directories(stb SYSTEM INTERFACE
+    ${CMAKE_CURRENT_SOURCE_DIR}/external/stb
+)
+
 add_executable(Apollo
         src/main.cpp
         src/VBO.cpp
@@ -38,6 +43,8 @@ add_executable(Apollo
         src/Shader.cpp
         src/Shader.h
         src/Camera.cpp
-        src/Camera.h)
+        src/Camera.h
+        src/Texture.cpp
+        )
 target_include_directories(Apollo PRIVATE include)
-target_link_libraries(Apollo PRIVATE glad glfw OpenGL::GL glm::glm)
+target_link_libraries(Apollo PRIVATE glad glfw OpenGL::GL glm::glm stb)

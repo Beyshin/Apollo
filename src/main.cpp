@@ -11,6 +11,7 @@
 #include "Transform.h"
 #include "VAO.h"
 #include "glm/gtc/type_ptr.inl"
+#include "Texture.h"
 
 #define WIDTH 800
 #define HEIGHT 600
@@ -39,75 +40,83 @@ int main()
     }
 
     glEnable(GL_DEPTH_TEST);
-
-    const Mesh triangle = MeshFactory::createTriangle();
-    const Mesh quad = MeshFactory::createQuad();
-    const Mesh cube = MeshFactory::createCube();
-
-
-    Shader testShader("../src/shaders/test.vert", "../src/shaders/test.frag");
-
-
-    Camera camera{};
-
-    glm::mat4 projectionMatrix = camera.getProjectionMatrix(static_cast<float>(WIDTH)/static_cast<float>(HEIGHT));
-
-    while (!glfwWindowShouldClose(window))
     {
-        if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
+        const Mesh triangle = MeshFactory::createTriangle();
+        const Mesh quad = MeshFactory::createQuad();
+        const Mesh cube = MeshFactory::createCube();
+
+
+        //Shader testShader("../src/shaders/test.vert", "../src/shaders/test.frag");
+        Shader textureShader("../src/shaders/texShader.vert", "../src/shaders/texShader.frag");
+        Texture texture("../src/textures/container.jpg");
+        Camera camera{};
+
+        glm::mat4 projectionMatrix = camera.getProjectionMatrix(static_cast<float>(WIDTH)/static_cast<float>(HEIGHT));
+
+        while (!glfwWindowShouldClose(window))
         {
-            glfwSetWindowShouldClose(window, GLFW_TRUE);
+            if (glfwGetKey(window, GLFW_KEY_ESCAPE) == GLFW_PRESS)
+            {
+                glfwSetWindowShouldClose(window, GLFW_TRUE);
+            }
+            if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
+            {
+                camera.move(0.0f, 0.0f, 0.1f);
+            }
+            if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
+            {
+                camera.move(0.0f, 0.0f, -0.1f);
+            }
+            if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
+            {
+                camera.move(-0.1f, 0.0f, 0.0f);
+            }
+            if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
+            {
+                camera.move(0.1f, 0.0f, 0.0f);
+            }
+            if (glfwGetKey(window, GLFW_KEY_SPACE) == GLFW_PRESS)
+            {
+                camera.move(0.0f, 0.1f, 0.0f);
+            }
+            if (glfwGetKey(window, GLFW_KEY_LEFT_SHIFT) == GLFW_PRESS)
+            {
+                camera.move(0.0f, -0.1f, 0.0f);
+            }
+            if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
+            {
+                camera.rotate(-1.0f, 0.0f);
+            }
+            if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS)
+            {
+                camera.rotate(1.0f, 0.0f);
+            }
+
+            glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
+            glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+            textureShader.bind();
+
+            glm::mat4 viewMatrix = camera.getViewMatrix();
+            textureShader.setMat4("uView", viewMatrix);
+            textureShader.setMat4("uProjection", projectionMatrix);
+
+            float angle = static_cast<float>(glfwGetTime()) * 45.0f;
+
+            auto cubeTransform = Transform({0.0f, 0.0f, 0.0f}, {angle, angle, 0.0f}, {0.5f, 0.5f, 0.5f});
+            textureShader.setMat4("uModel", cubeTransform.getModelMatrix());
+            cube.draw();
+
+            auto triangleTransform = Transform({0.0f, 0.75f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.5f, 0.5f, 0.5f});
+            textureShader.setMat4("uModel", triangleTransform.getModelMatrix());
+            triangle.draw();
+
+            //quad.draw();
+
+            glfwSwapBuffers(window);
+            glfwPollEvents();
         }
-        else if (glfwGetKey(window, GLFW_KEY_W) == GLFW_PRESS)
-        {
-            camera.move(0.0f, 0.0f, 0.1f);
-        }
-        else if (glfwGetKey(window, GLFW_KEY_S) == GLFW_PRESS)
-        {
-            camera.move(0.0f, 0.0f, -0.1f);
-        }
-        else if (glfwGetKey(window, GLFW_KEY_A) == GLFW_PRESS)
-        {
-            camera.move(-0.1f, 0.0f, 0.0f);
-        }
-        else if (glfwGetKey(window, GLFW_KEY_D) == GLFW_PRESS)
-        {
-            camera.move(0.1f, 0.0f, 0.0f);
-        }
-        else if (glfwGetKey(window, GLFW_KEY_Q) == GLFW_PRESS)
-        {
-            camera.rotate(-1.0f, 0.0f);
-        }
-        else if (glfwGetKey(window, GLFW_KEY_E) == GLFW_PRESS)
-        {
-            camera.rotate(1.0f, 0.0f);
-        }
-
-        glClearColor(0.2f, 0.3f, 0.3f, 1.0f);
-        glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-
-        glm::mat4 viewMatrix = camera.getViewMatrix();
-        testShader.setMat4("uView", viewMatrix);
-        testShader.setMat4("uProjection", projectionMatrix);
-
-        float angle = static_cast<float>(glfwGetTime()) * 45.0f;
-
-        auto cubeTransform = Transform({0.0f, 0.0f, 0.0f}, {angle, angle, 0.0f}, {0.5f, 0.5f, 0.5f});
-        testShader.setMat4("uModel", cubeTransform.getModelMatrix());
-        testShader.bind();
-        cube.draw();
-
-        auto triangleTransform = Transform({0.0f, 0.75f, 0.0f}, {0.0f, 0.0f, 0.0f}, {0.5f, 0.5f, 0.5f});
-        testShader.setMat4("uModel", triangleTransform.getModelMatrix());
-        triangle.draw();
-
-        //quad.draw();
-
-        glfwSwapBuffers(window);
-        glfwPollEvents();
     }
-
     glfwTerminate();
 
     return 0;
